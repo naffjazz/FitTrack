@@ -9,6 +9,7 @@ struct AddFoodView: View {
     @Query(sort: \FoodItem.lastUsedAt, order: .reverse) private var savedFoods: [FoodItem]
 
     @State private var vm: AddFoodViewModel
+    @State private var estimator = MealEstimateViewModel()
     @State private var lastEntry: FoodEntry?
     @State private var logCount = 0
     @FocusState private var focus: Field?
@@ -62,6 +63,8 @@ struct AddFoodView: View {
                 if !recents.isEmpty {
                     Section("Recent · tap to log") { chipRow(recents) }
                 }
+
+                mealEstimateSection
 
                 Section("New food") {
                     TextField("Food name (optional)", text: $vm.name)
@@ -123,6 +126,51 @@ struct AddFoodView: View {
 
     // MARK: Pieces
 
+    @ViewBuilder
+    private var mealEstimateSection: some View {
+        Section {
+            TextField("e.g. Chipotle bowl with chicken, rice, beans, guac", text: $estimator.mealText, axis: .vertical)
+                .lineLimit(1...4)
+            Button {
+                focus = nil
+                Task { await estimator.estimate(into: vm) }
+            } label: {
+                HStack {
+                    Label("Estimate with Claude", systemImage: "sparkles")
+                    if estimator.isEstimating { Spacer(); ProgressView() }
+                }
+            }
+            .disabled(!estimator.canEstimate || !KeychainService.hasAPIKey)
+
+            if let estimate = estimator.estimate {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(estimate.items, id: \.self) { item in
+                        HStack {
+                            Text("\(item.name) (\(item.portion))").font(.caption)
+                            Spacer()
+                            Text("\(Int(item.calories)) kcal").font(.caption).monospacedDigit()
+                        }
+                    }
+                    Text("Confidence: \(estimate.confidence). \(estimate.notes)")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    Text("Check the numbers below, then tap Log.")
+                        .font(.caption2.bold())
+                        .foregroundStyle(.purple)
+                }
+            }
+            if let error = estimator.errorMessage {
+                Text(error).font(.caption).foregroundStyle(.red)
+            }
+        } header: {
+            Text("Describe your meal")
+        } footer: {
+            if !KeychainService.hasAPIKey {
+                Text("Add your Claude API key in Settings to use estimates.")
+            }
+        }
+    }
+
     private func chipRow(_ items: [FoodItem]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
@@ -180,9 +228,10 @@ struct AddFoodView: View {
     private func logManual() {
         guard vm.canLog else { return }
         lastEntry = repo.log(name: vm.name, macros: vm.macros, meal: vm.meal, date: date,
-                             saveAsFavorite: vm.saveAsFavorite)
+                             saveAsFavorite: vm.saveAsFavorite, source: vm.source)
         vm.lastLoggedName = lastEntry?.name
         vm.reset()
+        estimator.clear()
         focus = nil
         logCount += 1
     }

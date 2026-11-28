@@ -8,5 +8,7 @@ enum AppSchema {
         FoodItem.self,
         GoalDefinition.self,
         DailyLog.self,
+        WorkoutPlan.self,
+        WorkoutSession.self,
     ]
 }

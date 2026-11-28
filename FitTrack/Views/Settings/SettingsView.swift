@@ -38,6 +38,14 @@ struct SettingsView: View {
                     NavigationLink("Saved foods") { SavedFoodsView() }
                 }
 
+                Section("Claude") {
+                    NavigationLink {
+                        ClaudeSettingsView()
+                    } label: {
+                        LabeledContent("Claude API", value: KeychainService.hasAPIKey ? "Connected" : "Not set")
+                    }
+                }
+
                 Section {
                     NavigationLink("Daily goals") { GoalsSettingsView() }
                     Stepper("Water goal: \(profile.waterGoalGlasses) glasses", value: $profile.waterGoalGlasses, in: 1...20)
@@ -111,6 +119,8 @@ struct SettingsView: View {
             try context.delete(model: FoodItem.self)
             try context.delete(model: GoalDefinition.self)
             try context.delete(model: DailyLog.self)
+            try context.delete(model: WorkoutSession.self)
+            try context.delete(model: WorkoutPlan.self)
             try context.delete(model: UserProfile.self)
             try context.save()
         } catch {

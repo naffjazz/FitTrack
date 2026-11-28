@@ -11,6 +11,8 @@ final class AddFoodViewModel {
     var carbsText = ""
     var fatText = ""
     var saveAsFavorite = false
+    /// "manual" or "claude" (filled by a meal estimate).
+    var source = "manual"
     /// Name of the last food logged, shown in the confirmation banner.
     var lastLoggedName: String?
 
@@ -57,5 +59,6 @@ final class AddFoodViewModel {
         carbsText = ""
         fatText = ""
         saveAsFavorite = false
+        source = "manual"
     }
 }
