@@ -59,6 +59,15 @@ enum PreviewData {
             log.steps = 9000
             context.insert(log)
         }
+        // Six weeks of slightly noisy, gently falling weights.
+        for offset in stride(from: 42, through: 0, by: -1) {
+            guard let day = cal.date(byAdding: .day, value: -offset, to: todayStart),
+                  offset % 3 != 1 else { continue }
+            let trend = 88.0 - Double(42 - offset) * 0.07
+            let noise = sin(Double(offset) * 1.7) * 0.4
+            context.insert(WeightEntry(date: day.addingTimeInterval(7 * 3600), kg: trend + noise))
+        }
+
         let today = DailyLog(dayStart: todayStart)
         today.waterGlasses = 3
         today.steps = 6420

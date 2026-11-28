@@ -34,6 +34,7 @@ final class UserProfile {
     var addActiveCaloriesToBudget: Bool = true
     /// Share of Apple Watch active calories added back to the budget (0.5 = 50%).
     var activeCalorieEatBackFraction: Double = 0.5
+    var workoutRemindersEnabled: Bool = true
     var workoutReminderHour: Int = 18
     var workoutReminderMinute: Int = 0
     var waterGlassMl: Double = 250

@@ -74,6 +74,10 @@ final class WorkoutSessionViewModel {
         persist()
         cancelRest()
         WorkoutRepository(context: context).finish(session)
+        let profile = try? context.fetch(FetchDescriptor<UserProfile>()).first
+        if let profile {
+            Task { await NotificationService.sync(profile: profile, workoutDoneToday: true) }
+        }
     }
 
     func discard() {

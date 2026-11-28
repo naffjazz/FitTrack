@@ -10,5 +10,6 @@ enum AppSchema {
         DailyLog.self,
         WorkoutPlan.self,
         WorkoutSession.self,
+        WeightEntry.self,
     ]
 }

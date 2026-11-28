@@ -78,6 +78,20 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Toggle("Workout reminders", isOn: $profile.workoutRemindersEnabled)
+                    if profile.workoutRemindersEnabled {
+                        DatePicker("Remind me at", selection: reminderTime, displayedComponents: .hourAndMinute)
+                    }
+                } header: {
+                    Text("Reminders")
+                } footer: {
+                    Text("On training days, you'll get a notification at this time if no workout has been logged. Open the app after a Watch workout so it can cancel the reminder.")
+                }
+                .onChange(of: profile.workoutRemindersEnabled) { _, _ in resyncReminders() }
+                .onChange(of: profile.workoutReminderHour) { _, _ in resyncReminders() }
+                .onChange(of: profile.workoutReminderMinute) { _, _ in resyncReminders() }
+
+                Section {
                     Button("Connect Apple Health") {
                         Task {
                             do {
@@ -113,6 +127,22 @@ struct SettingsView: View {
         }
     }
 
+    private var reminderTime: Binding<Date> {
+        Binding {
+            Calendar.current.date(bySettingHour: profile.workoutReminderHour,
+                                  minute: profile.workoutReminderMinute, second: 0, of: .now) ?? .now
+        } set: { date in
+            let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+            profile.workoutReminderHour = c.hour ?? 18
+            profile.workoutReminderMinute = c.minute ?? 0
+        }
+    }
+
+    private func resyncReminders() {
+        let done = DailyLogRepository(context: context).log(for: .now).workoutDone
+        Task { await NotificationService.sync(profile: profile, workoutDoneToday: done) }
+    }
+
     private func resetAll() {
         do {
             try context.delete(model: FoodEntry.self)
@@ -121,6 +151,7 @@ struct SettingsView: View {
             try context.delete(model: DailyLog.self)
             try context.delete(model: WorkoutSession.self)
             try context.delete(model: WorkoutPlan.self)
+            try context.delete(model: WeightEntry.self)
             try context.delete(model: UserProfile.self)
             try context.save()
         } catch {
@@ -149,7 +180,11 @@ struct ProfileEditView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        if vm.save(into: context, existing: profile) != nil { dismiss() }
+                        if vm.save(into: context, existing: profile) != nil {
+                            let done = DailyLogRepository(context: context).log(for: .now).workoutDone
+                            Task { await NotificationService.sync(profile: profile, workoutDoneToday: done) }
+                            dismiss()
+                        }
                     }
                     .disabled(!vm.isValid)
                 }

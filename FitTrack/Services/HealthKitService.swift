@@ -17,6 +17,7 @@ struct DayActivity: Equatable {
 }
 
 struct BodyMassSample: Hashable {
+    var id: UUID
     var date: Date
     var kg: Double
 }
@@ -67,7 +68,7 @@ final class HealthKitService: HealthDataProviding {
             predicates: [.quantitySample(type: HKQuantityType(.bodyMass), predicate: predicate)],
             sortDescriptors: [SortDescriptor(\.startDate, order: .forward)])
         let samples = try await descriptor.result(for: store)
-        return samples.map { BodyMassSample(date: $0.startDate, kg: $0.quantity.doubleValue(for: .gramUnit(with: .kilo))) }
+        return samples.map { BodyMassSample(id: $0.uuid, date: $0.startDate, kg: $0.quantity.doubleValue(for: .gramUnit(with: .kilo))) }
     }
 
     // MARK: Private

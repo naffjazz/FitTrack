@@ -139,6 +139,10 @@ private struct TodayContent: View {
             log?.allGoalsMet = met
             repo.save()
         }
+        .onChange(of: log?.workoutDone ?? false) { _, done in
+            // Drop (or restore) today's workout reminder.
+            Task { await NotificationService.sync(profile: profile, workoutDoneToday: done) }
+        }
     }
 
     // MARK: Actions

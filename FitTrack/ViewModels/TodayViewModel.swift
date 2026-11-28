@@ -23,6 +23,10 @@ final class TodayViewModel {
     func refresh(context: ModelContext, profile: UserProfile) async {
         let repo = DailyLogRepository(context: context)
         repo.seedGoalsIfNeeded(profile: profile)
+        defer {
+            let done = repo.log(for: .now).workoutDone
+            Task { await NotificationService.sync(profile: profile, workoutDoneToday: done) }
+        }
         guard health.isAvailable else {
             repo.reevaluate(.now, profile: profile)
             return
@@ -47,6 +51,7 @@ final class TodayViewModel {
                 repo.reevaluate(yesterday, profile: profile)
             }
             repo.reevaluate(.now, profile: profile)
+            await WeightRepository(context: context).importFromHealth(health, profile: profile)
             errorMessage = nil
         } catch {
             errorMessage = "Couldn't read Apple Health: \(error.localizedDescription)"
