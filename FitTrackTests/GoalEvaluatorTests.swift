@@ -1,7 +1,16 @@
 import XCTest
+import SwiftData
 @testable import FitTrack
 
 final class GoalEvaluatorTests: XCTestCase {
+    /// SwiftData objects need a container to exist, even when they aren't saved.
+    private var container: ModelContainer!
+
+    override func setUpWithError() throws {
+        container = try ModelContainer(for: GoalDefinition.self,
+                                       configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
     private func context(protein: Double = 0, steps: Double = 0, water: Int = 0, workout: Bool = false,
                          trainingDay: Bool = true, meals: Set<MealType> = [], manual: Set<UUID> = []) -> DayContext {
         DayContext(eaten: MacroTotals(calories: 1800, protein: protein, carbs: 0, fat: 0),
