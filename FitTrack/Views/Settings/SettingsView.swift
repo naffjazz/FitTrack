@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Bindable var profile: UserProfile
     @Environment(\.modelContext) private var context
     @State private var confirmingReset = false
+    @State private var healthMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -38,6 +39,58 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    NavigationLink("Daily goals") { GoalsSettingsView() }
+                    Stepper("Water goal: \(profile.waterGoalGlasses) glasses", value: $profile.waterGoalGlasses, in: 1...20)
+                    Picker("Glass size", selection: $profile.waterGlassMl) {
+                        Text("200 ml (7 oz)").tag(200.0)
+                        Text("250 ml (8 oz)").tag(250.0)
+                        Text("330 ml (11 oz)").tag(330.0)
+                        Text("500 ml (17 oz)").tag(500.0)
+                    }
+                } header: {
+                    Text("Daily goals")
+                } footer: {
+                    Text("To change the water goal on your checklist, edit its target under Daily goals.")
+                }
+
+                Section {
+                    Toggle("Add exercise calories to budget", isOn: $profile.addActiveCaloriesToBudget)
+                    if profile.addActiveCaloriesToBudget {
+                        Picker("Amount added back", selection: $profile.activeCalorieEatBackFraction) {
+                            Text("25%").tag(0.25)
+                            Text("50%").tag(0.5)
+                            Text("75%").tag(0.75)
+                            Text("100%").tag(1.0)
+                        }
+                    }
+                } header: {
+                    Text("Calorie budget")
+                } footer: {
+                    Text("Adds part of your Apple Health active energy to the day's calorie target. 50% is a safe default because watch estimates tend to run high.")
+                }
+
+                Section {
+                    Button("Connect Apple Health") {
+                        Task {
+                            do {
+                                try await HealthKitService.shared.requestAuthorization()
+                                healthMessage = "Done. If nothing appeared, access was already decided. Change it in the Settings app → Health → Data Access & Devices → FitTrack."
+                            } catch {
+                                healthMessage = error.localizedDescription
+                            }
+                        }
+                    }
+                    .disabled(!HealthKitService.shared.isAvailable)
+                    if let healthMessage {
+                        Text(healthMessage).font(.caption).foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("Apple Health")
+                } footer: {
+                    Text("FitTrack reads workouts, steps, active energy and body weight. It never writes to Health.")
+                }
+
+                Section {
                     Button("Delete all data", role: .destructive) { confirmingReset = true }
                 } footer: {
                     Text("Everything is stored only on this iPhone.")
@@ -56,6 +109,8 @@ struct SettingsView: View {
         do {
             try context.delete(model: FoodEntry.self)
             try context.delete(model: FoodItem.self)
+            try context.delete(model: GoalDefinition.self)
+            try context.delete(model: DailyLog.self)
             try context.delete(model: UserProfile.self)
             try context.save()
         } catch {

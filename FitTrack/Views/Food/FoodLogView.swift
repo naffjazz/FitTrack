@@ -66,6 +66,7 @@ struct DayNavigator: View {
 struct FoodDayList: View {
     @Environment(\.modelContext) private var context
     @Query private var entries: [FoodEntry]
+    @Query private var logs: [DailyLog]
     let profile: UserProfile
     let onAdd: (MealType) -> Void
 
@@ -75,6 +76,7 @@ struct FoodDayList: View {
         let end = range.end
         _entries = Query(filter: #Predicate<FoodEntry> { $0.date >= start && $0.date < end },
                          sort: \FoodEntry.date)
+        _logs = Query(filter: #Predicate<DailyLog> { $0.dayStart == start })
         self.profile = profile
         self.onAdd = onAdd
     }
@@ -83,7 +85,9 @@ struct FoodDayList: View {
         List {
             Section {
                 CalorieSummaryCard(eaten: MacroTotals.sum(entries.map(\.macros)),
-                                   targets: profile.macroTargets)
+                                   targets: profile.macroTargets,
+                                   bonusCalories: CalorieBudget.bonus(activeEnergyKcal: logs.first?.activeEnergyKcal ?? 0,
+                                                                      profile: profile))
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }

@@ -43,7 +43,27 @@ enum PreviewData {
     }
 
     private static func seed(_ context: ModelContext) {
-        context.insert(makeProfile())
+        let profile = makeProfile()
+        context.insert(profile)
+
+        for goal in GoalDefinition.defaults(waterGlasses: profile.waterGoalGlasses) {
+            context.insert(goal)
+        }
+        let cal = Calendar.current
+        let todayStart = cal.startOfDay(for: .now)
+        for offset in 1...4 {
+            guard let day = cal.date(byAdding: .day, value: -offset, to: todayStart) else { continue }
+            let log = DailyLog(dayStart: day)
+            log.allGoalsMet = true
+            log.waterGlasses = 8
+            log.steps = 9000
+            context.insert(log)
+        }
+        let today = DailyLog(dayStart: todayStart)
+        today.waterGlasses = 3
+        today.steps = 6420
+        today.activeEnergyKcal = 410
+        context.insert(today)
 
         let foods: [(String, Double, Double, Double, Double, MealType, Bool)] = [
             ("Greek yogurt + berries", 230, 20, 28, 4, .breakfast, true),

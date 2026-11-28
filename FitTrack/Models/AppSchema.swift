@@ -6,5 +6,7 @@ enum AppSchema {
         UserProfile.self,
         FoodEntry.self,
         FoodItem.self,
+        GoalDefinition.self,
+        DailyLog.self,
     ]
 }
