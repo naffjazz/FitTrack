@@ -72,7 +72,7 @@ A PWA must be served over **HTTPS** to install. The easiest free option is GitHu
 
 1. Push this repo to GitHub.
 2. Go to **Settings → Pages**, choose **Deploy from a branch**, pick `main` and the `/ (root)` folder, then save.
-3. Open `https://<your-username>.github.io/<repo>/web/` in **Safari** on your iPhone.
+3. Open `https://naffjazz.github.io/FitTrack/` in **Safari** on your iPhone (it forwards to `/web/`). Add to Home Screen from the `/web/` page so the app installs with the right start page.
 4. Tap **Share → Add to Home Screen → Add**.
 5. Open FitTrack from the Home Screen icon. It runs full screen, like an app.
 
