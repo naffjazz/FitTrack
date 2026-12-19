@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FitTrack</title>
+  <meta name="description" content="Personal calorie, macro, goals and workout tracker.">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <!-- iOS Home Screen -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="FitTrack">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="update-banner" class="update-banner" hidden>
+    A new version is ready. <button type="button" id="update-btn">Update</button>
+  </div>
+  <main id="app" aria-live="polite"></main>
+  <nav id="tabbar" class="tabbar" hidden>
+    <a href="#today" data-tab="today"><span class="tab-icon" aria-hidden="true">☀️</span><span>Today</span></a>
+    <a href="#food" data-tab="food"><span class="tab-icon" aria-hidden="true">🍴</span><span>Food</span></a>
+    <a href="#workouts" data-tab="workouts"><span class="tab-icon" aria-hidden="true">🏋️</span><span>Workouts</span></a>
+    <a href="#progress" data-tab="progress"><span class="tab-icon" aria-hidden="true">📈</span><span>Progress</span></a>
+    <a href="#settings" data-tab="settings"><span class="tab-icon" aria-hidden="true">⚙️</span><span>Settings</span></a>
+  </nav>
+  <dialog id="sheet" class="sheet"></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="overlay" class="overlay" hidden><div class="overlay-card"><div class="spinner"></div><p id="overlay-text">Working…</p><small>This usually takes under a minute.</small></div></div>
+  <noscript>FitTrack needs JavaScript.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

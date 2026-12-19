@@ -54,6 +54,52 @@ After the first install you can also run over Wi-Fi: in Xcode go to **Window →
 
 **HealthKit and a free Apple ID:** I couldn't confirm from Apple's capability table whether personal teams can sign with HealthKit. If Xcode shows a signing error mentioning HealthKit, either use a paid account or delete the two `com.apple.developer.healthkit` lines under `entitlements` in `project.yml` and regenerate. The app still runs without them; steps, active energy, Watch workouts and Health weights just stay empty, and you check off workouts by hand.
 
+## Web app (PWA): use FitTrack on any phone without Xcode
+
+The `web/` folder is a Progressive Web App version of FitTrack with the same features and rules: the same targets, goals, streak, Claude plans and meal estimates, session logging with a rest timer, and the weight chart. It's plain HTML, CSS and JavaScript with no build step. It works offline, and data is stored on the device in IndexedDB.
+
+### Run it locally
+
+```bash
+cd web && python3 -m http.server 8000
+```
+
+Open http://localhost:8000. Service workers run on `localhost` without HTTPS.
+
+### Put it on your iPhone
+
+A PWA must be served over **HTTPS** to install. The easiest free option is GitHub Pages:
+
+1. Push this repo to GitHub.
+2. Go to **Settings → Pages**, choose **Deploy from a branch**, pick `main` and the `/ (root)` folder, then save.
+3. Open `https://<your-username>.github.io/<repo>/web/` in **Safari** on your iPhone.
+4. Tap **Share → Add to Home Screen → Add**.
+5. Open FitTrack from the Home Screen icon. It runs full screen, like an app.
+
+Any static host works too: Netlify, Cloudflare Pages, or Vercel. Point it at the `web/` folder.
+
+### Differences from the iOS app
+
+| | iOS app | PWA |
+|---|---|---|
+| Steps, active calories, workouts | Read from HealthKit automatically | Typed in on Today (browsers can't read HealthKit) |
+| API key storage | Keychain | Browser storage on this device only (never in the code or repo) |
+| 6 PM workout reminder | Scheduled notification | Shown when the app is open or reopened after that time; web apps can't schedule background alarms without a push server |
+| Data | SwiftData | IndexedDB. Use **Settings → Export backup** now and then, since Safari can clear data for sites you haven't opened in a while |
+| Install | Xcode, re-signing every 7 days on a free Apple ID | Add to Home Screen, no expiry |
+
+### Updating
+
+The service worker caches the app for offline use. After changing any file in `web/`, bump `VERSION` in `web/sw.js`. Open apps then show an **Update** banner.
+
+### Tests
+
+```bash
+cd web && npm test
+```
+
+These are Node's built-in test runner tests for the calculator, goals and streaks, weight trend, plan validation and the Claude client. They need no dependencies.
+
 ## Architecture
 MVVM with SwiftData. Views read with `@Query`; writes and logic live in view models and services.
 ```
